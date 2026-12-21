@@ -85,9 +85,13 @@ type Conversation struct {
 	// LatestIntent is the most recent intent detected by the AI agent.
 	LatestIntent string `json:"latest_intent,omitempty"`
 
-	// LatestHandOffTarget is the hand-off target linked to the most recently
-	// detected intent: where the conversation would be routed for that intent.
-	// It does not mean a hand-off has happened.
+	// LatestHandOffTarget is the ID of a hand-off target. For text
+	// conversations using hand-off rules, it is the target recorded for the
+	// latest completed hand-off, or, if no hand-off has completed, a preview
+	// using the current conversation and opening hours. For voice
+	// conversations and conversations using intent routing, it is the target
+	// linked to the latest detected intent. It is only available for the API
+	// integration, and empty when there is no target to report.
 	LatestHandOffTarget string `json:"latest_handoff_target,omitempty"`
 
 	// AgentMetadata contains metadata about how the AI agent processed this
@@ -100,8 +104,10 @@ type AgentMetadata struct {
 	// classified for this conversation.
 	Intent string `json:"intent,omitempty"`
 
-	// IntentHandOffTarget is the ID of the hand off target that
-	// is currently associated with the latest intent.
+	// IntentHandOffTarget is the ID of the hand-off target linked to the
+	// detected intent. It is only available for the API integration with
+	// intent routing, including voice conversations. For text conversations
+	// using hand-off rules, use Conversation.LatestHandOffTarget.
 	IntentHandOffTarget string `json:"intent_handoff_target,omitempty"`
 
 	// HandOffReason is the coded reason why the agent has handed off

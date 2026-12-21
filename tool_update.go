@@ -25,8 +25,13 @@ type UpdateToolParams struct {
 	Async   *AsyncDefinition          `json:"async,omitempty"`
 }
 
-// UpdateTool creates a new revision of a tool. The name and the type of the
-// tool cannot be changed.
+// UpdateTool creates a new revision of a tool. The tool's name cannot be
+// changed, and neither can its type, except that a draft tool becomes a
+// webhook, HTTP or async tool when you send that configuration.
+//
+// A tool kept in your repository, which includes every tool made with
+// CreateTool, cannot be updated here: the request fails with a 400 error. Edit
+// its file on a branch instead.
 //
 // Note: requires a `Management` API key.
 func (c *Client) UpdateTool(ctx context.Context, p *UpdateToolParams) (*Tool, error) {

@@ -11,7 +11,8 @@ import (
 // ReadVoiceCallContextParams are the parameters to Client.ReadLatestVoiceCallContext.
 type ReadVoiceCallContextParams struct {
 	// LookbackSeconds sets the time window (in seconds) within which to search for
-	// recent call events. Defaults to 60 if not set; minimum 5.
+	// recent call events. Leave it zero for the default of 60 seconds. A value
+	// from 1 to 4 is rejected: the shortest window is 5 seconds.
 	LookbackSeconds int
 
 	// IncludeLargeFields includes the full transcript and complete summary in the

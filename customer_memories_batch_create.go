@@ -38,9 +38,10 @@ type BatchCreateMemoriesParams struct {
 // BatchCreateCustomerMemories submits a batch of memories scoped to a customer,
 // for the AI agent to search over on demand.
 //
-// The batch is processed asynchronously: the call returns as soon as the job is
-// accepted and does not wait for the memories to be stored. This operation is experimental. It returns a 409
-// error when a batch is already being created for the same customer.
+// This operation is experimental. A batch that uses a reserved custom type or
+// external ID is rejected with a 400 error, and one with a memory whose
+// ExternalID already belongs to another customer is rejected with a 409
+// error. Either way, none of the batch's memories are stored.
 //
 // Deprecated: use BatchCreateCustomerMemoriesV2.
 func (c *Client) BatchCreateCustomerMemories(ctx context.Context, customerID string, p BatchCreateMemoriesParams) error {

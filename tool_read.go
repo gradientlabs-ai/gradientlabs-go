@@ -14,7 +14,8 @@ type ReadToolParams struct {
 	Version int
 }
 
-// ReadTool retrieves a tool.
+// ReadTool retrieves a tool. An MCP tool can be read when ListTools lists it.
+// Reading an interactive tool returns a 404 error.
 //
 // Pass a non-nil p to supply optional parameters such as a specific version.
 // Pass nil (or a zero-value ReadToolParams) to retrieve the latest version.

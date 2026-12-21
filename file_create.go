@@ -17,17 +17,35 @@ type CreateFileParams struct {
 	FileName string `json:"file_name"`
 
 	// Ref is the name a back-office test case uses to list this file as an
-	// attachment. It is made of letters, digits, `_` and `-`, starts with a
-	// letter or digit, and is at most 100 characters. It must be different from
-	// the ref of every other file in your company, and it never changes. Leave
-	// it empty to have one made from FileName.
+	// attachment, as file_ref. It is made of letters, digits, `_` and `-`,
+	// starts with a letter or digit, and is at most 100 characters. It must be
+	// different from the ref of every other file in your company, and it never
+	// changes. Leave it empty to have one made from FileName.
 	Ref string `json:"ref,omitempty"`
+
+	// Title is a short name for the image, at most 100 characters. Required
+	// for FilePurposeAgentMedia.
+	Title string `json:"title,omitempty"`
+
+	// Description says what the image shows, at most 500 characters. Required
+	// for FilePurposeAgentMedia.
+	Description string `json:"description,omitempty"`
+
+	// Purposes says what the file is for, each purpose at most once. Leave it
+	// empty for FilePurposeTestCase.
+	Purposes []FilePurpose `json:"purposes,omitempty"`
 }
 
 // CreateFile turns an uploaded file into a workspace file. The file is checked
-// here: png, jpeg, webp and pdf are accepted, as are plain text and CSV if
-// your workspace takes them. Calling this again with the same UploadID returns
-// the same file, and a Ref that another file already holds is refused.
+// here: PNG, JPEG, WebP, HEIC, HEIF and PDF are accepted, up to the upload's
+// MaxBytes, and plain text and CSV are refused. A HEIC or HEIF image is stored
+// as JPEG. An agent media file must be a PNG, JPEG, GIF or WebP image, and
+// needs a Title and a Description.
+//
+// Calling this again with the same UploadID returns the same file if you leave
+// out Ref or send the same one. A different Ref, or an upload whose file has
+// since been deleted, returns a 400 error. A Ref that another file already
+// holds is refused.
 func (c *Client) CreateFile(ctx context.Context, p *CreateFileParams) (*File, error) {
 	rsp, err := c.makeRequest(ctx, http.MethodPost, "files", p)
 	if err != nil {
