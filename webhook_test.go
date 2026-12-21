@@ -96,6 +96,21 @@ func TestParseWebhookAgentMessageLastCustomerMessageID(t *testing.T) {
 	if !ok || e.LastCustomerMessageID != "m1" {
 		t.Errorf("event = %+v, %v", e, ok)
 	}
+	if len(e.Attachments) != 0 {
+		t.Errorf("attachments = %+v", e.Attachments)
+	}
+}
+
+func TestParseWebhookAgentMessageAttachments(t *testing.T) {
+	wh := parseTestWebhook(t, "agent.message", `{"conversation":{"id":"c1","customer_id":"u1"},"body":"Here is a diagram.","attachments":[{"type":"image","url":"https://files.example.com/reset-button.png"}],"sequence":1,"total":1}`)
+
+	e, ok := wh.AgentMessage()
+	if !ok || len(e.Attachments) != 1 {
+		t.Fatalf("event = %+v, %v", e, ok)
+	}
+	if a := e.Attachments[0]; a.Type != AttachmentTypeImage || a.URL != "https://files.example.com/reset-button.png" {
+		t.Errorf("attachment = %+v", a)
+	}
 }
 
 func TestParseWebhookActionExecuteForAConversationAndATask(t *testing.T) {

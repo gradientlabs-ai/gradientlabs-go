@@ -101,8 +101,9 @@ type Tool struct {
 	HTTP    *HTTPDefinition           `json:"http,omitempty"`
 	Async   *AsyncDefinition          `json:"async,omitempty"`
 
-	// MCP says the tool runs on a Model Context Protocol server. It is only
-	// returned when reading tools: creating a tool with it fails.
+	// MCP says the tool runs on a Model Context Protocol server. It is
+	// returned for the MCP tools your company has switched on, when listing
+	// or reading tools. Creating a tool with it fails.
 	MCP *MCPConfiguration `json:"mcp,omitempty"`
 
 	// Draft marks the tool as still being built and not ready for the AI agent

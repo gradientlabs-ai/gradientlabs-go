@@ -7,7 +7,8 @@ import (
 
 // contractOperations maps each operation id in the public API contract, as
 // recorded in PUBLIC_API_VERSION, to the Client method that implements it. The
-// contract's Spec operation (GET /spec.json) is deliberately not exposed.
+// contract's Spec (GET /spec.json) and PublicSpec (GET /public-api.json)
+// operations are deliberately not exposed.
 var contractOperations = map[string]string{
 	"ArticleDelete":                     "DeleteArticle",
 	"ArticleSetUsageStatus":             "SetArticleUsageStatus",
@@ -34,7 +35,6 @@ var contractOperations = map[string]string{
 	"FileCreate":                        "CreateFile",
 	"FileList":                          "ListFiles",
 	"FileUploadBegin":                   "BeginFileUpload",
-	"GetDefaultHandOffTarget":           "GetDefaultHandOffTarget",
 	"HandOffTargetDelete":               "DeleteHandOffTarget",
 	"HandOffTargetUpsert":               "UpsertHandOffTarget",
 	"IPAddressList":                     "ListIPAddresses",
@@ -75,7 +75,6 @@ var contractOperations = map[string]string{
 	"SecretList":                        "ListSecrets",
 	"SecretRevoke":                      "RevokeSecret",
 	"SecretWrite":                       "WriteSecret",
-	"SetDefaultHandOffTarget":           "SetDefaultHandOffTarget",
 	"SetProcedureLimit":                 "SetProcedureLimit",
 	"TerminologySubstitutionCreate":     "CreateTerminologySubstitution",
 	"TerminologySubstitutionDelete":     "DeleteTerminologySubstitution",
@@ -108,8 +107,10 @@ func TestContractOperationsAreImplemented(t *testing.T) {
 	}
 }
 
-func TestSpecOperationIsNotExposed(t *testing.T) {
-	if _, ok := contractOperations["Spec"]; ok {
-		t.Error("the Spec operation (GET /spec.json) must not be exposed")
+func TestSpecOperationsAreNotExposed(t *testing.T) {
+	for _, operationID := range []string{"Spec", "PublicSpec"} {
+		if _, ok := contractOperations[operationID]; ok {
+			t.Errorf("the %s operation must not be exposed", operationID)
+		}
 	}
 }

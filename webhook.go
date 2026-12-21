@@ -177,6 +177,19 @@ type AgentMessageEvent struct {
 	// LastCustomerMessageID is the ID of the customer's latest message that
 	// this message answers, if any.
 	LastCustomerMessageID string `json:"last_customer_message_id,omitempty"`
+
+	// Attachments are the images the agent sends with the message. It is
+	// empty when the message has none.
+	Attachments []*AgentMessageAttachment `json:"attachments,omitempty"`
+}
+
+// AgentMessageAttachment is a file the agent sends with a message.
+type AgentMessageAttachment struct {
+	// Type is the kind of attachment. It is always AttachmentTypeImage.
+	Type AttachmentType `json:"type"`
+
+	// URL is a fully qualified URL to download the image from.
+	URL string `json:"url"`
 }
 
 // ConversationHandOffEvent contains the data for a `conversation.hand_off` event.

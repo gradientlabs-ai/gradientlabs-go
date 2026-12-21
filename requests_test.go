@@ -518,7 +518,7 @@ func TestUpdateResourceSourceSendsSchema(t *testing.T) {
 }
 
 func TestCreateToolSendsTheContractFields(t *testing.T) {
-	const response = `{"id":"tool_1","name":"Look up order","description":"d","parameters":[{"name":"file","description":"d","type":"attachment","allowed_sources":["llm","resource"],"transfer_mode":"temporary_url"}],"parameter_sets":[{"discriminator_parameter_name":"kind","discriminator_value":"refund","parameters":[]}],"mcp":{"server_id":"mcpserver_1","external_tool_name":"check"},"draft":false,"async":{"start_execution_tool":{"http":{"method":"POST","url_template":"https://example.test","retry":{"max_attempts":3,"request_timeout_seconds":20}}},"cancel_execution_tool":{"webhook":{"name":"cancel"}},"timeout":30000000000}}`
+	const response = `{"id":"tool_1","name":"Look up order","description":"d","parameters":[{"name":"file","description":"d","type":"attachment","allowed_sources":["llm","resource"],"transfer_mode":"temporary_url"}],"parameter_sets":[{"discriminator_parameter_name":"kind","discriminator_value":"refund","parameters":[]}],"draft":false,"async":{"start_execution_tool":{"http":{"method":"POST","url_template":"https://example.test","retry":{"max_attempts":3,"request_timeout_seconds":20}}},"cancel_execution_tool":{"webhook":{"name":"cancel"}},"timeout":30000000000}}`
 	c, got := newRecordingClient(t, response)
 
 	retries := 3
@@ -541,9 +541,6 @@ func TestCreateToolSendsTheContractFields(t *testing.T) {
 	got.check(t, http.MethodPost, "/tools", "")
 	got.checkBody(t, `{"name":"Look up order","description":"d","branch_name":"copy-tools","parameters":[{"name":"file","description":"d","type":"attachment","allowed_sources":["llm","resource"],"transfer_mode":"temporary_url"}],"http":{"method":"POST","url_template":"https://example.test","retry":{"max_attempts":3}}}`)
 
-	if tool.MCP == nil || tool.MCP.ServerID != "mcpserver_1" || tool.MCP.ExternalToolName != "check" {
-		t.Errorf("mcp = %+v", tool.MCP)
-	}
 	if len(tool.ParameterSets) != 1 || tool.ParameterSets[0].DiscriminatorValue != "refund" {
 		t.Errorf("parameter sets = %+v", tool.ParameterSets)
 	}
@@ -646,4 +643,61 @@ func TestToolParameterLists(t *testing.T) {
 		t.Fatal(err)
 	}
 	got.checkBody(t, `{"description":"","parameter_sets":[]}`)
+}
+
+func TestListToolsReturnsMCPConfiguration(t *testing.T) {
+	c, got := newRecordingClient(t, `{"tools":[{"id":"tool_1","name":"lookup","description":"Look up an order","parameters":[],"mcp":{"server_id":"mcpserver_1","external_tool_name":"lookup_order"}}]}`)
+	tools, err := c.ListTools(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got.check(t, http.MethodGet, "/tools", "")
+	if len(tools) != 1 || tools[0].MCP == nil {
+		t.Fatalf("expected one MCP tool, got %+v", tools)
+	}
+	if mcp := tools[0].MCP; mcp.ServerID != "mcpserver_1" || mcp.ExternalToolName != "lookup_order" {
+		t.Errorf("mcp = %+v", mcp)
+	}
+}
+
+func TestDeleteHandOffTargetSendsTheIDInTheQuery(t *testing.T) {
+	c, got := newRecordingClient(t, `{}`)
+	if err := c.DeleteHandOffTarget(context.Background(), &HandOffTargetDeleteParams{ID: "billing team"}); err != nil {
+		t.Fatalf("DeleteHandOffTarget: %v", err)
+	}
+	got.check(t, http.MethodDelete, "/hand-off-targets", "id=billing+team")
+	if len(got.body) != 0 {
+		t.Errorf("request body = %q, want none", got.body)
+	}
+}
+
+func TestFilePurposes(t *testing.T) {
+	const file = `{"id":"companyfile_1","ref":"alerts-tab","file_name":"alerts.png","content_type":"image/png","size_bytes":1,"created":"2024-01-15T10:30:00Z","title":"Where to find the Alerts tab","description":"The Alerts tab in the mobile app.","purposes":["agent_media"]}`
+
+	c, got := newRecordingClient(t, file)
+	created, err := c.CreateFile(context.Background(), &CreateFileParams{
+		UploadID:    "up_1",
+		FileName:    "alerts.png",
+		Title:       "Where to find the Alerts tab",
+		Description: "The Alerts tab in the mobile app.",
+		Purposes:    []FilePurpose{FilePurposeAgentMedia},
+	})
+	if err != nil {
+		t.Fatalf("CreateFile: %v", err)
+	}
+	got.check(t, http.MethodPost, "/files", "")
+	got.checkBody(t, `{"upload_id":"up_1","file_name":"alerts.png","title":"Where to find the Alerts tab","description":"The Alerts tab in the mobile app.","purposes":["agent_media"]}`)
+	if created.Title != "Where to find the Alerts tab" || created.Description == "" || len(created.Purposes) != 1 || created.Purposes[0] != FilePurposeAgentMedia {
+		t.Errorf("file = %+v", created)
+	}
+
+	c, got = newRecordingClient(t, `{"files":[`+file+`],"pagination":{}}`)
+	rsp, err := c.ListFiles(context.Background(), &ListFilesParams{Cursor: "abc", Purpose: FilePurposeAgentMedia})
+	if err != nil {
+		t.Fatalf("ListFiles: %v", err)
+	}
+	got.check(t, http.MethodGet, "/files", "cursor=abc&purpose=agent_media")
+	if len(rsp.Files) != 1 || rsp.Files[0].Purposes[0] != FilePurposeAgentMedia || rsp.Pagination.Next != nil {
+		t.Errorf("response = %+v", rsp)
+	}
 }

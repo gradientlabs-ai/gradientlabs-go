@@ -10,7 +10,9 @@ type HandOffTargets struct {
 	Targets []*HandOffTarget `json:"targets"`
 }
 
-// ListHandOffTargets returns all of your hand off targets.
+// ListHandOffTargets returns the hand-off targets created through this API.
+// Targets set up in the Gradient Labs app or for a connected support platform
+// aren't included.
 //
 // Note: requires a `Management` API key.
 func (c *Client) ListHandOffTargets(ctx context.Context) (*HandOffTargets, error) {

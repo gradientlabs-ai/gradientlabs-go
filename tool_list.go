@@ -6,7 +6,9 @@ import (
 	"net/http"
 )
 
-// ListTools retrieves all tools.
+// ListTools lists your company's webhook, HTTP, async and draft tools,
+// followed by the MCP tools it has switched on, from its own MCP servers and
+// from MCP servers shared with every company. Interactive tools are omitted.
 //
 // Note: requires a `Management` API key.
 func (c *Client) ListTools(ctx context.Context) ([]*Tool, error) {
